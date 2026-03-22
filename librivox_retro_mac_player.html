@@ -1,0 +1,940 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=VT323&family=Share+Tech+Mono&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --mac-white: #ffffff;
+    --mac-light: #dddddd;
+    --mac-mid: #aaaaaa;
+    --mac-dark: #555555;
+    --mac-black: #000000;
+    --mac-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='2' height='2'%3E%3Crect x='0' y='0' width='1' height='1' fill='%23000'/%3E%3Crect x='1' y='1' width='1' height='1' fill='%23000'/%3E%3C/svg%3E");
+  }
+
+  body, .mac-root {
+    background: #888888;
+    font-family: 'Chicago', 'Monaco', monospace;
+    font-size: 12px;
+    color: #000;
+    user-select: none;
+    -webkit-font-smoothing: none;
+    image-rendering: pixelated;
+  }
+
+  .mac-root {
+    min-height: 580px;
+    padding: 8px;
+    background-image: var(--mac-pattern);
+    background-size: 2px 2px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  /* Menu Bar */
+  .menubar {
+    background: #ffffff;
+    border-bottom: 1px solid #000;
+    display: flex;
+    align-items: center;
+    height: 20px;
+    padding: 0 4px;
+    gap: 2px;
+    font-family: 'Chicago', monospace;
+    font-size: 12px;
+    font-weight: bold;
+  }
+  .menubar-apple {
+    font-size: 14px;
+    margin-right: 6px;
+    cursor: pointer;
+  }
+  .menubar-item {
+    padding: 0 8px;
+    height: 20px;
+    line-height: 20px;
+    cursor: pointer;
+    font-size: 12px;
+  }
+  .menubar-item:hover, .menubar-item.active {
+    background: #000;
+    color: #fff;
+  }
+  .menubar-time {
+    margin-left: auto;
+    font-size: 11px;
+    font-weight: normal;
+  }
+
+  /* Window chrome */
+  .mac-window {
+    background: #ffffff;
+    border: 2px solid #000;
+    box-shadow: 2px 2px 0 #000;
+  }
+
+  .mac-titlebar {
+    background: #ffffff;
+    border-bottom: 1px solid #000;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    padding: 0 4px;
+    gap: 4px;
+    position: relative;
+  }
+  .mac-titlebar.active {
+    background: repeating-linear-gradient(
+      to right,
+      #000 0px, #000 1px,
+      #fff 1px, #fff 2px
+    );
+  }
+  .mac-titlebar.active .win-title {
+    background: #fff;
+    padding: 0 6px;
+  }
+  .close-box {
+    width: 11px; height: 11px;
+    border: 1px solid #000;
+    background: #fff;
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+  .close-box:hover { background: #000; }
+  .win-title {
+    font-size: 11px;
+    font-weight: bold;
+    font-family: 'Chicago', monospace;
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+  .zoom-box {
+    width: 11px; height: 11px;
+    border: 1px solid #000;
+    background: #fff;
+    margin-left: auto;
+    cursor: pointer;
+  }
+
+  /* Main layout */
+  .app-body {
+    display: flex;
+    gap: 6px;
+    flex: 1;
+  }
+
+  /* Book list panel */
+  .book-panel {
+    width: 220px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .panel-content {
+    padding: 4px;
+    overflow-y: auto;
+    max-height: 380px;
+  }
+  .panel-content::-webkit-scrollbar { width: 16px; }
+  .panel-content::-webkit-scrollbar-track { background: #fff; border-left: 1px solid #000; }
+  .panel-content::-webkit-scrollbar-thumb {
+    background: #fff;
+    border: 1px solid #000;
+    box-shadow: inset 1px 1px 0 #fff, inset -1px -1px 0 #888;
+  }
+
+  .book-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 4px 4px;
+    cursor: pointer;
+    border-bottom: 1px solid #ddd;
+  }
+  .book-item:hover { background: #000; color: #fff; }
+  .book-item:hover .book-author { color: #aaa; }
+  .book-item.selected { background: #000; color: #fff; }
+  .book-item.selected .book-author { color: #aaa; }
+
+  .book-icon {
+    width: 24px; height: 24px;
+    flex-shrink: 0;
+    image-rendering: pixelated;
+  }
+
+  .book-info { flex: 1; min-width: 0; }
+  .book-title { font-size: 11px; font-weight: bold; font-family: 'Chicago', monospace; line-height: 1.3; }
+  .book-author { font-size: 10px; color: #555; font-family: 'Chicago', monospace; }
+
+  /* Player panel */
+  .player-panel {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .now-playing-window {
+    flex: 1;
+  }
+
+  .now-playing-content {
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .album-art-area {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+
+  .album-art {
+    width: 80px; height: 80px;
+    border: 2px solid #000;
+    background: #fff;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .book-details {
+    flex: 1;
+  }
+
+  .np-title {
+    font-size: 13px;
+    font-weight: bold;
+    font-family: 'Chicago', monospace;
+    line-height: 1.4;
+    margin-bottom: 4px;
+  }
+
+  .np-author {
+    font-size: 11px;
+    color: #444;
+    font-family: 'Chicago', monospace;
+    margin-bottom: 4px;
+  }
+
+  .np-chapter {
+    font-size: 10px;
+    color: #666;
+    font-family: 'Chicago', monospace;
+    border: 1px solid #000;
+    padding: 2px 4px;
+    background: #f0f0f0;
+    display: inline-block;
+  }
+
+  /* Progress bar area */
+  .progress-area {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .progress-track {
+    width: 100%;
+    height: 12px;
+    border: 1px solid #000;
+    background: #fff;
+    position: relative;
+    cursor: pointer;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: #000;
+    transition: width 1s linear;
+  }
+
+  .progress-thumb {
+    position: absolute;
+    top: -2px;
+    width: 10px;
+    height: 14px;
+    background: #fff;
+    border: 1px solid #000;
+    transform: translateX(-50%);
+    cursor: grab;
+  }
+
+  .time-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    font-family: 'Share Tech Mono', monospace;
+    color: #444;
+  }
+
+  /* Controls */
+  .controls-area {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    justify-content: center;
+    margin-top: 2px;
+  }
+
+  .mac-btn {
+    border: 2px solid #000;
+    background: #ffffff;
+    padding: 3px 8px;
+    font-family: 'Chicago', monospace;
+    font-size: 11px;
+    font-weight: bold;
+    cursor: pointer;
+    min-width: 32px;
+    text-align: center;
+    box-shadow: 1px 1px 0 #000;
+    transition: none;
+  }
+
+  .mac-btn:active, .mac-btn.pressed {
+    box-shadow: none;
+    transform: translate(1px,1px);
+    background: #000;
+    color: #fff;
+  }
+
+  .mac-btn.play-btn {
+    min-width: 50px;
+    font-size: 14px;
+  }
+
+  /* Volume */
+  .volume-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding-top: 4px;
+    border-top: 1px solid #ccc;
+  }
+
+  .vol-label {
+    font-size: 10px;
+    font-family: 'Chicago', monospace;
+    width: 40px;
+    flex-shrink: 0;
+  }
+
+  .vol-track {
+    flex: 1;
+    height: 8px;
+    border: 1px solid #000;
+    background: #fff;
+    position: relative;
+    cursor: pointer;
+  }
+
+  .vol-fill {
+    height: 100%;
+    background: #000;
+  }
+
+  .vol-slider {
+    width: 100%;
+    height: 8px;
+    opacity: 0;
+    position: absolute;
+    top: 0;
+    left: 0;
+    cursor: pointer;
+  }
+
+  /* Status bar */
+  .status-bar {
+    border-top: 1px solid #000;
+    background: #f0f0f0;
+    height: 18px;
+    display: flex;
+    align-items: center;
+    padding: 0 6px;
+    font-size: 10px;
+    font-family: 'Chicago', monospace;
+    color: #333;
+    gap: 10px;
+  }
+
+  .status-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: #000;
+  }
+  .status-dot.playing { background: #000; animation: blink 1s infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+  /* Chapter list */
+  .chapter-item {
+    padding: 3px 8px;
+    font-size: 10px;
+    font-family: 'Chicago', monospace;
+    cursor: pointer;
+    border-bottom: 1px solid #eee;
+    display: flex;
+    gap: 6px;
+  }
+  .chapter-item:hover { background: #000; color: #fff; }
+  .chapter-item.active { background: #000; color: #fff; font-weight: bold; }
+  .ch-num { color: #888; min-width: 20px; }
+  .chapter-item:hover .ch-num, .chapter-item.active .ch-num { color: #aaa; }
+
+  /* Pixelated book SVG icons */
+  .mac-separator { width: 1px; background: #000; height: 14px; margin: 0 2px; }
+
+  /* Search */
+  .search-row {
+    display: flex;
+    align-items: center;
+    border-bottom: 1px solid #000;
+    padding: 4px;
+    gap: 4px;
+  }
+
+  .mac-input {
+    flex: 1;
+    border: 1px solid #000;
+    background: #fff;
+    font-family: 'Chicago', monospace;
+    font-size: 11px;
+    padding: 2px 4px;
+    outline: none;
+    box-shadow: inset 1px 1px 0 #aaa;
+  }
+
+  .speed-btn {
+    font-size: 9px;
+    padding: 2px 5px;
+    min-width: auto;
+  }
+
+  /* Tabs */
+  .tab-row {
+    display: flex;
+    border-bottom: 1px solid #000;
+    background: #eee;
+  }
+  .tab {
+    padding: 3px 10px;
+    font-size: 10px;
+    font-family: 'Chicago', monospace;
+    cursor: pointer;
+    border-right: 1px solid #000;
+  }
+  .tab.active { background: #fff; font-weight: bold; }
+  .tab:hover:not(.active) { background: #ddd; }
+</style>
+
+<div class="mac-root">
+
+  <!-- Menu Bar -->
+  <div class="menubar">
+    <span class="menubar-apple">&#63743;</span>
+    <span class="menubar-item active">File</span>
+    <span class="menubar-item">Edit</span>
+    <span class="menubar-item">Library</span>
+    <span class="menubar-item">Playback</span>
+    <span class="menubar-item">Help</span>
+    <span class="menubar-time" id="menubar-time">12:00 PM</span>
+  </div>
+
+  <!-- App Body -->
+  <div class="app-body">
+
+    <!-- Left: Book Browser -->
+    <div class="book-panel">
+      <div class="mac-window" style="flex:1; display:flex; flex-direction:column;">
+        <div class="mac-titlebar active">
+          <div class="close-box"></div>
+          <span class="win-title">📚 LibriVox</span>
+          <div class="zoom-box"></div>
+        </div>
+
+        <!-- Search -->
+        <div class="search-row">
+          <input class="mac-input" id="search-input" placeholder="Search books..." type="text" oninput="filterBooks(this.value)" />
+        </div>
+
+        <!-- Tabs -->
+        <div class="tab-row">
+          <div class="tab active" onclick="switchTab('all',this)">All</div>
+          <div class="tab" onclick="switchTab('recent',this)">Recent</div>
+          <div class="tab" onclick="switchTab('genre',this)">Genre</div>
+        </div>
+
+        <!-- Book list -->
+        <div class="panel-content" id="book-list"></div>
+
+        <div class="status-bar">
+          <span id="book-count">0 titles</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Player -->
+    <div class="player-panel">
+
+      <!-- Now Playing -->
+      <div class="mac-window now-playing-window">
+        <div class="mac-titlebar active">
+          <div class="close-box"></div>
+          <span class="win-title">Now Playing</span>
+          <div class="zoom-box"></div>
+        </div>
+        <div class="now-playing-content">
+
+          <div class="album-art-area">
+            <!-- Pixel art book -->
+            <div class="album-art" id="album-art">
+              <svg width="70" height="70" viewBox="0 0 70 70" xmlns="http://www.w3.org/2000/svg" style="image-rendering:pixelated;">
+                <rect x="8" y="6" width="44" height="56" fill="#ddd" stroke="#000" stroke-width="2"/>
+                <rect x="8" y="6" width="8" height="56" fill="#888" stroke="#000" stroke-width="1"/>
+                <rect x="14" y="14" width="30" height="2" fill="#666"/>
+                <rect x="14" y="20" width="24" height="2" fill="#666"/>
+                <rect x="14" y="26" width="28" height="2" fill="#666"/>
+                <rect x="14" y="32" width="22" height="2" fill="#666"/>
+                <rect x="14" y="38" width="26" height="2" fill="#666"/>
+                <rect x="14" y="44" width="20" height="2" fill="#666"/>
+                <text x="35" y="56" font-family="monospace" font-size="7" text-anchor="middle" fill="#333">BOOK</text>
+              </svg>
+            </div>
+            <div class="book-details">
+              <div class="np-title" id="np-title">Select a book to begin</div>
+              <div class="np-author" id="np-author">— LibriVox Audio Books —</div>
+              <div class="np-chapter" id="np-chapter">Chapter 1</div>
+              <div style="margin-top:6px; display:flex; gap:4px; align-items:center;">
+                <span style="font-size:9px; font-family:monospace; color:#666;">SPEED:</span>
+                <button class="mac-btn speed-btn" onclick="setSpeed(0.75)">0.75×</button>
+                <button class="mac-btn speed-btn" onclick="setSpeed(1.0)">1×</button>
+                <button class="mac-btn speed-btn" onclick="setSpeed(1.25)">1.25×</button>
+                <button class="mac-btn speed-btn" onclick="setSpeed(1.5)">1.5×</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Progress -->
+          <div class="progress-area">
+            <div class="progress-track" id="prog-track" onclick="seekTo(event)">
+              <div class="progress-fill" id="prog-fill" style="width:0%"></div>
+              <div class="progress-thumb" id="prog-thumb" style="left:0%"></div>
+            </div>
+            <div class="time-row">
+              <span id="time-cur">0:00:00</span>
+              <span id="time-rem">-0:00:00</span>
+              <span id="time-tot">0:00:00</span>
+            </div>
+          </div>
+
+          <!-- Controls -->
+          <div class="controls-area">
+            <button class="mac-btn" onclick="prevChapter()" title="Previous Chapter">|◀</button>
+            <button class="mac-btn" onclick="skip(-30)" title="Back 30s">◀◀</button>
+            <button class="mac-btn play-btn" id="play-btn" onclick="togglePlay()">▶ PLAY</button>
+            <button class="mac-btn" onclick="skip(30)" title="Forward 30s">▶▶</button>
+            <button class="mac-btn" onclick="nextChapter()" title="Next Chapter">▶|</button>
+          </div>
+
+          <!-- Volume -->
+          <div class="volume-row">
+            <span class="vol-label">🔊 Vol:</span>
+            <div class="vol-track">
+              <div class="vol-fill" id="vol-fill" style="width:80%"></div>
+              <input class="vol-slider" type="range" min="0" max="100" value="80" id="vol-slider" oninput="setVol(this.value)"/>
+            </div>
+            <span style="font-size:10px; font-family:monospace; min-width:28px;" id="vol-val">80%</span>
+          </div>
+
+        </div>
+        <div class="status-bar">
+          <div class="status-dot" id="status-dot"></div>
+          <span id="status-text">Ready — Select a book from the library</span>
+        </div>
+      </div>
+
+      <!-- Chapter list window -->
+      <div class="mac-window">
+        <div class="mac-titlebar active">
+          <div class="close-box"></div>
+          <span class="win-title">Chapters</span>
+          <div class="zoom-box"></div>
+        </div>
+        <div id="chapter-list" style="max-height:120px; overflow-y:auto;">
+          <div style="padding:8px; font-size:11px; color:#888; font-family:monospace;">No book selected</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<script>
+const BOOKS = [
+  {
+    id: 1,
+    title: "Pride and Prejudice",
+    author: "Jane Austen",
+    genre: "Fiction",
+    reader: "Karen Savage",
+    year: 1813,
+    chapters: [
+      { title: "Chapter 1 – Bennet Family", duration: 420, url: "https://www.archive.org/download/pride_and_prejudice_ver05_librivox/prideandprejudice_01_austen.mp3" },
+      { title: "Chapter 2 – Mr Bingley Arrives", duration: 380, url: "https://www.archive.org/download/pride_and_prejudice_ver05_librivox/prideandprejudice_02_austen.mp3" },
+      { title: "Chapter 3 – The Netherfield Ball", duration: 510, url: "https://www.archive.org/download/pride_and_prejudice_ver05_librivox/prideandprejudice_03_austen.mp3" },
+      { title: "Chapter 4 – Miss Bennet Reflects", duration: 290, url: "https://www.archive.org/download/pride_and_prejudice_ver05_librivox/prideandprejudice_04_austen.mp3" },
+    ]
+  },
+  {
+    id: 2,
+    title: "The Adventures of Sherlock Holmes",
+    author: "Arthur Conan Doyle",
+    genre: "Mystery",
+    reader: "David Clarke",
+    year: 1892,
+    chapters: [
+      { title: "A Scandal in Bohemia", duration: 2400, url: "https://www.archive.org/download/adventures_holmes_0711_librivox/adventuresofsherlockholmes_01_doyle.mp3" },
+      { title: "The Red-Headed League", duration: 2700, url: "https://www.archive.org/download/adventures_holmes_0711_librivox/adventuresofsherlockholmes_02_doyle.mp3" },
+      { title: "A Case of Identity", duration: 2200, url: "https://www.archive.org/download/adventures_holmes_0711_librivox/adventuresofsherlockholmes_03_doyle.mp3" },
+    ]
+  },
+  {
+    id: 3,
+    title: "Frankenstein",
+    author: "Mary Shelley",
+    genre: "Horror",
+    reader: "Phil Chenevert",
+    year: 1818,
+    chapters: [
+      { title: "Letters I-IV", duration: 1800, url: "https://www.archive.org/download/frankenstein_solo_librivox/frankenstein_01_shelley.mp3" },
+      { title: "Chapter 1 – Early Life", duration: 1200, url: "https://www.archive.org/download/frankenstein_solo_librivox/frankenstein_02_shelley.mp3" },
+      { title: "Chapter 2 – Ingolstadt", duration: 1350, url: "https://www.archive.org/download/frankenstein_solo_librivox/frankenstein_03_shelley.mp3" },
+    ]
+  },
+  {
+    id: 4,
+    title: "Treasure Island",
+    author: "Robert Louis Stevenson",
+    genre: "Adventure",
+    reader: "Adrian Praetzellis",
+    year: 1883,
+    chapters: [
+      { title: "Part I – The Old Buccaneer", duration: 1920, url: "https://www.archive.org/download/treasure_island_0712_librivox/treasureisland_01_stevenson.mp3" },
+      { title: "Part II – The Sea Cook", duration: 2100, url: "https://www.archive.org/download/treasure_island_0712_librivox/treasureisland_02_stevenson.mp3" },
+      { title: "Part III – My Shore Adventure", duration: 1800, url: "https://www.archive.org/download/treasure_island_0712_librivox/treasureisland_03_stevenson.mp3" },
+    ]
+  },
+  {
+    id: 5,
+    title: "The War of the Worlds",
+    author: "H.G. Wells",
+    genre: "Sci-Fi",
+    reader: "Mark F. Smith",
+    year: 1898,
+    chapters: [
+      { title: "Book 1, Ch. 1 – Eve of War", duration: 1560, url: "https://www.archive.org/download/war_of_the_worlds_librivox/waroftheworlds_01_wells.mp3" },
+      { title: "Book 1, Ch. 2 – The Falling Star", duration: 900, url: "https://www.archive.org/download/war_of_the_worlds_librivox/waroftheworlds_02_wells.mp3" },
+      { title: "Book 1, Ch. 3 – On Horsell Common", duration: 1200, url: "https://www.archive.org/download/war_of_the_worlds_librivox/waroftheworlds_03_wells.mp3" },
+    ]
+  },
+  {
+    id: 6,
+    title: "Alice in Wonderland",
+    author: "Lewis Carroll",
+    genre: "Fantasy",
+    reader: "Kristin LeMoine",
+    year: 1865,
+    chapters: [
+      { title: "Ch. 1 – Down the Rabbit Hole", duration: 720, url: "https://www.archive.org/download/alices_adventures_in_wonderland_librivox/aliceinwonderland_01_carroll.mp3" },
+      { title: "Ch. 2 – Pool of Tears", duration: 600, url: "https://www.archive.org/download/alices_adventures_in_wonderland_librivox/aliceinwonderland_02_carroll.mp3" },
+      { title: "Ch. 3 – Caucus Race", duration: 540, url: "https://www.archive.org/download/alices_adventures_in_wonderland_librivox/aliceinwonderland_03_carroll.mp3" },
+    ]
+  },
+  {
+    id: 7,
+    title: "Dracula",
+    author: "Bram Stoker",
+    genre: "Horror",
+    reader: "Various",
+    year: 1897,
+    chapters: [
+      { title: "Ch. 1 – Jonathan's Journal", duration: 2400, url: "https://www.archive.org/download/dracula_solo_librivox/dracula_01_stoker.mp3" },
+      { title: "Ch. 2 – Castle Dracula", duration: 2100, url: "https://www.archive.org/download/dracula_solo_librivox/dracula_02_stoker.mp3" },
+      { title: "Ch. 3 – Prisoner of the Castle", duration: 1900, url: "https://www.archive.org/download/dracula_solo_librivox/dracula_03_stoker.mp3" },
+    ]
+  },
+  {
+    id: 8,
+    title: "The Call of the Wild",
+    author: "Jack London",
+    genre: "Adventure",
+    reader: "Peter Eastman",
+    year: 1903,
+    chapters: [
+      { title: "Ch. 1 – Into the Primitive", duration: 1680, url: "https://www.archive.org/download/call_of_the_wild_librivox/callofthewild_01_london.mp3" },
+      { title: "Ch. 2 – The Law of Club & Fang", duration: 1440, url: "https://www.archive.org/download/call_of_the_wild_librivox/callofthewild_02_london.mp3" },
+    ]
+  }
+];
+
+let currentBook = null;
+let currentChapter = 0;
+let isPlaying = false;
+let audio = new Audio();
+let playbackSpeed = 1.0;
+let progInterval = null;
+let filteredBooks = [...BOOKS];
+
+audio.volume = 0.8;
+
+audio.addEventListener('timeupdate', updateProgress);
+audio.addEventListener('ended', () => { nextChapter(); });
+audio.addEventListener('loadedmetadata', () => { updateProgress(); });
+audio.addEventListener('error', () => {
+  setStatus('⚠ Stream error — LibriVox may be loading. Please try again.');
+  isPlaying = false;
+  document.getElementById('play-btn').textContent = '▶ PLAY';
+  document.getElementById('status-dot').className = 'status-dot';
+});
+
+function fmtTime(s) {
+  s = Math.floor(s) || 0;
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const sec = s % 60;
+  return `${h}:${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
+}
+
+function updateProgress() {
+  if (!audio.duration) return;
+  const pct = (audio.currentTime / audio.duration) * 100;
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('prog-thumb').style.left = pct + '%';
+  document.getElementById('time-cur').textContent = fmtTime(audio.currentTime);
+  document.getElementById('time-tot').textContent = fmtTime(audio.duration);
+  document.getElementById('time-rem').textContent = '-' + fmtTime(audio.duration - audio.currentTime);
+}
+
+function seekTo(e) {
+  const track = document.getElementById('prog-track');
+  const rect = track.getBoundingClientRect();
+  const pct = (e.clientX - rect.left) / rect.width;
+  if (audio.duration) {
+    audio.currentTime = pct * audio.duration;
+  }
+}
+
+function renderBooks() {
+  const list = document.getElementById('book-list');
+  list.innerHTML = '';
+  filteredBooks.forEach((b,i) => {
+    const div = document.createElement('div');
+    div.className = 'book-item' + (currentBook && currentBook.id === b.id ? ' selected' : '');
+    div.innerHTML = `
+      <svg class="book-icon" width="24" height="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" style="image-rendering:pixelated;flex-shrink:0;">
+        <rect x="2" y="1" width="16" height="22" fill="#ddd" stroke="#000" stroke-width="1"/>
+        <rect x="2" y="1" width="3" height="22" fill="#999" stroke="#000" stroke-width="1"/>
+        <rect x="7" y="5" width="9" height="1" fill="#666"/>
+        <rect x="7" y="8" width="7" height="1" fill="#666"/>
+        <rect x="7" y="11" width="8" height="1" fill="#666"/>
+        <rect x="7" y="14" width="6" height="1" fill="#666"/>
+        <rect x="20" y="3" width="2" height="20" fill="#aaa"/>
+      </svg>
+      <div class="book-info">
+        <div class="book-title">${b.title}</div>
+        <div class="book-author">${b.author} (${b.year})</div>
+      </div>`;
+    div.onclick = () => selectBook(b);
+    list.appendChild(div);
+  });
+  document.getElementById('book-count').textContent = filteredBooks.length + ' title' + (filteredBooks.length !== 1 ? 's' : '');
+}
+
+function selectBook(book) {
+  currentBook = book;
+  currentChapter = 0;
+  audio.pause();
+  isPlaying = false;
+  document.getElementById('play-btn').textContent = '▶ PLAY';
+  document.getElementById('status-dot').className = 'status-dot';
+
+  document.getElementById('np-title').textContent = book.title;
+  document.getElementById('np-author').textContent = '— ' + book.author + ' — Read by ' + book.reader;
+
+  renderChapters();
+  loadChapter(0, false);
+  renderBooks();
+  setStatus('Ready — Press PLAY to start "' + book.title + '"');
+}
+
+function renderChapters() {
+  const cl = document.getElementById('chapter-list');
+  cl.innerHTML = '';
+  if (!currentBook) return;
+  currentBook.chapters.forEach((ch, i) => {
+    const div = document.createElement('div');
+    div.className = 'chapter-item' + (i === currentChapter ? ' active' : '');
+    div.innerHTML = `<span class="ch-num">${i+1}.</span><span>${ch.title}</span>`;
+    div.onclick = () => { loadChapter(i, true); };
+    cl.appendChild(div);
+  });
+}
+
+function loadChapter(idx, autoplay) {
+  if (!currentBook) return;
+  currentChapter = idx;
+  const ch = currentBook.chapters[idx];
+  audio.src = ch.url;
+  audio.playbackRate = playbackSpeed;
+  document.getElementById('np-chapter').textContent = ch.title;
+  document.getElementById('prog-fill').style.width = '0%';
+  document.getElementById('prog-thumb').style.left = '0%';
+  document.getElementById('time-cur').textContent = '0:00:00';
+  document.getElementById('time-rem').textContent = '-' + fmtTime(ch.duration);
+  document.getElementById('time-tot').textContent = fmtTime(ch.duration);
+
+  renderChapters();
+
+  if (autoplay) {
+    audio.play().then(() => {
+      isPlaying = true;
+      document.getElementById('play-btn').textContent = '⏸ PAUSE';
+      document.getElementById('status-dot').className = 'status-dot playing';
+      setStatus('▶ Playing: ' + ch.title);
+    }).catch(e => {
+      setStatus('⚠ Could not autoplay. Click PLAY.');
+    });
+  } else {
+    isPlaying = false;
+    document.getElementById('play-btn').textContent = '▶ PLAY';
+    document.getElementById('status-dot').className = 'status-dot';
+  }
+}
+
+function togglePlay() {
+  if (!currentBook) {
+    setStatus('⚠ Please select a book first!');
+    return;
+  }
+  if (isPlaying) {
+    audio.pause();
+    isPlaying = false;
+    document.getElementById('play-btn').textContent = '▶ PLAY';
+    document.getElementById('status-dot').className = 'status-dot';
+    setStatus('Paused — ' + currentBook.chapters[currentChapter].title);
+  } else {
+    audio.playbackRate = playbackSpeed;
+    audio.play().then(() => {
+      isPlaying = true;
+      document.getElementById('play-btn').textContent = '⏸ PAUSE';
+      document.getElementById('status-dot').className = 'status-dot playing';
+      setStatus('▶ Playing: ' + currentBook.chapters[currentChapter].title);
+    }).catch(err => {
+      setStatus('⚠ Error loading stream. Check connection.');
+    });
+  }
+}
+
+function skip(secs) {
+  audio.currentTime = Math.max(0, Math.min(audio.currentTime + secs, audio.duration || 0));
+}
+
+function nextChapter() {
+  if (!currentBook) return;
+  if (currentChapter < currentBook.chapters.length - 1) {
+    loadChapter(currentChapter + 1, isPlaying);
+  } else {
+    setStatus('✓ Book complete! Select another title.');
+    isPlaying = false;
+    document.getElementById('play-btn').textContent = '▶ PLAY';
+    document.getElementById('status-dot').className = 'status-dot';
+  }
+}
+
+function prevChapter() {
+  if (!currentBook) return;
+  if (audio.currentTime > 5) {
+    audio.currentTime = 0;
+  } else if (currentChapter > 0) {
+    loadChapter(currentChapter - 1, isPlaying);
+  }
+}
+
+function setSpeed(s) {
+  playbackSpeed = s;
+  audio.playbackRate = s;
+  document.querySelectorAll('.speed-btn').forEach(b => {
+    b.classList.toggle('pressed', parseFloat(b.textContent) === s);
+  });
+  setStatus('Speed: ' + s + '×');
+}
+
+function setVol(v) {
+  audio.volume = v / 100;
+  document.getElementById('vol-fill').style.width = v + '%';
+  document.getElementById('vol-val').textContent = v + '%';
+}
+
+function setStatus(msg) {
+  document.getElementById('status-text').textContent = msg;
+}
+
+function filterBooks(q) {
+  q = q.toLowerCase();
+  filteredBooks = BOOKS.filter(b =>
+    b.title.toLowerCase().includes(q) ||
+    b.author.toLowerCase().includes(q) ||
+    b.genre.toLowerCase().includes(q)
+  );
+  renderBooks();
+}
+
+let currentTab = 'all';
+function switchTab(tab, el) {
+  currentTab = tab;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  if (tab === 'all') {
+    filteredBooks = [...BOOKS];
+  } else if (tab === 'recent') {
+    filteredBooks = [...BOOKS].sort((a,b) => b.year - a.year).slice(0,4);
+  } else if (tab === 'genre') {
+    filteredBooks = [...BOOKS].sort((a,b) => a.genre.localeCompare(b.genre));
+  }
+  renderBooks();
+}
+
+// Clock
+function updateClock() {
+  const now = new Date();
+  let h = now.getHours(), m = now.getMinutes();
+  const ampm = h >= 12 ? 'PM' : 'AM';
+  h = h % 12 || 12;
+  document.getElementById('menubar-time').textContent =
+    h + ':' + String(m).padStart(2,'0') + ' ' + ampm;
+}
+updateClock();
+setInterval(updateClock, 30000);
+
+// Mark speed 1x as default
+document.addEventListener('DOMContentLoaded', () => {});
+setTimeout(() => {
+  document.querySelectorAll('.speed-btn').forEach(b => {
+    if (b.textContent === '1×') b.classList.add('pressed');
+  });
+  renderBooks();
+}, 0);
+
+renderBooks();
+</script>
